@@ -46,7 +46,6 @@ END;
 -- ============================================================================
 -- 2. fn_GetPatientTotalDebt
 --    Tong cong no chua thanh toan (Pending, Failed) cua benh nhan tren ca 4 site.
---    (Duoc tai su dung trong trigger trg_Appointments_CrossSiteGuard)
 -- ============================================================================
 CREATE OR REPLACE FUNCTION fn_GetPatientTotalDebt (
     p_patient_id IN VARCHAR2
@@ -125,7 +124,6 @@ END;
 -- ============================================================================
 -- 4. fn_GetPatientInsurance
 --    Lay ten nha bao hiem cua benh nhan tu manh doc PATIENTS_INSURANCE (S01 HQ).
---    (Duoc tai su dung trong trigger trg_Billing_CrossSiteVerify)
 -- ============================================================================
 CREATE OR REPLACE FUNCTION fn_GetPatientInsurance (
     p_patient_id IN VARCHAR2

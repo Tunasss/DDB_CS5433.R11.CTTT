@@ -1,9 +1,8 @@
-# Site 1 (S01 - Central Hospital / HQ) — Kết quả dự kiến cho Functions & Triggers
+# Site 1 (S01 - Central Hospital / HQ) — Kết quả dự kiến cho Functions
 
 ## 1. Thứ tự chạy tại Site 1 (`S01`)
 1. Đảm bảo đã chạy `01_create_tables.sql`, `02_seed_data.sql`, và đã tạo 3 DB link: `LINK_S02`, `LINK_S03`, `LINK_S04`.
 2. Chạy `04_functions.sql` (tạo 5 function và chạy 2 câu `SELECT` kiểm thử).
-3. Chạy `05_triggers.sql` (tạo 5 trigger — gồm 2 trigger đặc quyền của HQ và 3 trigger liên site — kèm các khối test tự động `ROLLBACK`).
 
 ---
 
@@ -48,28 +47,3 @@
 | `D001` | `Westside Clinic` | `doctors_3@LINK_S03` |
 | `D011` | `Southside Clinic` | `doctors_4@LINK_S04` |
 | `D999` | `NOT FOUND` | Không tồn tại trên cả 4 site |
-
----
-
-## 3. Kết quả dự kiến khi chạy demo trong `05_triggers.sql`
-
-> Tất cả các test trong `05_triggers.sql` đều kết thúc bằng `ROLLBACK`, nên không làm thay đổi dữ liệu gốc.
-
-```text
-[T1 PASS] Synced address -> S02=999 HQ Sync Demo | S03=999 HQ Sync Demo | S04=999 HQ Sync Demo
-[T2a BLOCKED] ORA-20101: Appointment ID A007 already exists at another site
-[T2b BLOCKED] ORA-20102: Patient P001 already has an appointment at another branch on 2023-04-09 10:30:00
-[T2c BLOCKED] ORA-20103: Patient P025 exceeds global unpaid debt limit (19513.17 > 15000.00)
-[T3a BLOCKED] ORA-20104: Bill ID B005 already exists at another site
-[T3b BLOCKED] ORA-20106: Billing amount (100) must equal treatment cost (3941.97)
-[T4a BLOCKED] ORA-20109: Doctor ID D002 already exists at another site
-[T4b BLOCKED] ORA-20110: Doctor email dr.jane.davis@hospital.com already exists at another site
-[T5 BLOCKED] ORA-20112: Cannot delete insurance for patient P012: still referenced by 3 Insurance bill(s) across sites
-```
-
-### Ý nghĩa đan xen của từng test tại S01
-- **T1 (`trg_PatientsHC_SyncFromHQ`):** Sửa địa chỉ `P001` tại `S01` → tự động cập nhật sang `S02`, `S03`, `S04` trong cùng giao dịch 2PC.
-- **T2a / T2b / T2c (`trg_Appointments_CrossSiteGuard`):** S01 tự phát hiện `A007` trùng khóa chính ở `S03`, `P001` trùng lịch khám với `S03`, và `P025` vượt nợ 15,000 cộng dồn từ `S01+S02+S03`.
-- **T3a / T3b (`trg_Billing_CrossSiteVerify`):** Phát hiện `B005` đã tồn tại ở `S02` và chặn lệch số tiền hóa đơn so với chi phí điều trị `T001` (`3941.97`).
-- **T4a / T4b (`trg_Doctors_GlobalUnique`):** Chặn thêm bác sĩ trùng `D002` hoặc email của bác sĩ đang công tác ở `S02`.
-- **T5 (`trg_PatientsIns_CrossSiteDelete`):** `P012` có **0** hóa đơn bảo hiểm tại `S01`, nhưng có **1** ở `S02` và **2** ở `S03` → tổng **3** hóa đơn liên site, nên bị chặn xóa ngay tại HQ.

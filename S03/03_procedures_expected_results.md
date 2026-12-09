@@ -302,7 +302,6 @@ EXEC InsertAppointment('A999', 'P055', 'D999', DATE '2025-05-12', '10:00:00', 'C
 ```text
 ORA-20002: Doctor does not exist
 ```
-*(Lưu ý: Nếu đã cài `05_triggers.sql`, chèn lịch mới cho `P025` đang nợ `19513.17 > 15000` sẽ bị trigger chặn thêm lỗi `ORA-20103`.)*
 
 ---
 
@@ -346,7 +345,6 @@ EXEC InsertBilling(
 ```text
 B207 | P055 | T207 | 2025-05-10 | 1250.5 | Insurance | Pending
 ```
-*(Nếu đã cài `05_triggers.sql`, `trg_Billing_CrossSiteVerify` sẽ tự đối chiếu `amount = 1250.50`, `patient_id = P055`, và gọi `fn_GetPatientInsurance('P055')` sang HQ xác nhận `PulseSecure`.)*
 
 **Trường hợp 10b — Điều trị không tồn tại trên cả 4 site:**
 ```sql
