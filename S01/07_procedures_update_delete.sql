@@ -123,6 +123,56 @@ BEGIN
 END;
 /
 
+CREATE OR REPLACE PROCEDURE DeleteBilling (
+    p_bill_id IN VARCHAR2
+)
+AS
+    v_Count NUMBER;
+BEGIN
+    -- Site 1 (local)
+    SELECT COUNT(*) INTO v_Count
+    FROM billing_1
+    WHERE bill_id = p_bill_id;
+
+    IF v_Count > 0 THEN
+        DELETE FROM billing_1 WHERE bill_id = p_bill_id;
+        RETURN;
+    END IF;
+
+    -- Site 2
+    SELECT COUNT(*) INTO v_Count
+    FROM billing_2@LINK_S02
+    WHERE bill_id = p_bill_id;
+
+    IF v_Count > 0 THEN
+        DELETE FROM billing_2@LINK_S02 WHERE bill_id = p_bill_id;
+        RETURN;
+    END IF;
+
+    -- Site 3
+    SELECT COUNT(*) INTO v_Count
+    FROM billing_3@LINK_S03
+    WHERE bill_id = p_bill_id;
+
+    IF v_Count > 0 THEN
+        DELETE FROM billing_3@LINK_S03 WHERE bill_id = p_bill_id;
+        RETURN;
+    END IF;
+
+    -- Site 4
+    SELECT COUNT(*) INTO v_Count
+    FROM billing_4@LINK_S04
+    WHERE bill_id = p_bill_id;
+
+    IF v_Count > 0 THEN
+        DELETE FROM billing_4@LINK_S04 WHERE bill_id = p_bill_id;
+        RETURN;
+    END IF;
+
+    RAISE_APPLICATION_ERROR(-20205, 'Bill does not exist');
+END;
+/
+
 -- ===================== SAMPLE CALLS =================
 -- Uses the sample rows A209 / B208 (stored at S02).
 -- Commented out so running this file only creates the procedures.
@@ -130,6 +180,7 @@ END;
 -- BEGIN
 --     UpdateAppointment('A209', 'Completed');
 --     UpdateBilling('B208', 'Paid');
+--     DeleteBilling('B208');
 --     COMMIT;
 -- END;
 -- /
